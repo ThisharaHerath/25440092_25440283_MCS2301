@@ -1,0 +1,51 @@
+
+(* MCS2301 MiniLang Grammar *)
+(* Group variant: d1 = 2, d2 = 3 *)
+(* Exponentiation is right-associative *)
+(* xor is between or and and *)
+
+Program       = Expr ;
+
+Expr          = LetExpr | IfExpr | OrExpr ;
+
+LetExpr       = "let",
+                ( "fun", IDENT, "(", IDENT, ")", "=",
+                  Expr, "in", Expr
+                | IDENT, "=", Expr, "in", Expr
+                ) ;
+
+IfExpr        = "if", Expr, "then", Expr, "else", Expr ;
+
+OrExpr        = XorExpr, { "or", XorExpr } ;
+
+XorExpr       = AndExpr, { "xor", AndExpr } ;
+
+AndExpr       = NotExpr, { "and", NotExpr } ;
+
+NotExpr       = "not", NotExpr | CompareExpr ;
+
+CompareExpr   = AddExpr, [ CompareOp, AddExpr ] ;
+
+CompareOp     = "<" | "==" ;
+
+AddExpr       = MulExpr, { ("+" | "-"), MulExpr } ;
+
+MulExpr       = PowerExpr, { ("*" | "/"), PowerExpr } ;
+
+PowerExpr     = Atom, [ "^", PowerExpr ] ;
+
+Atom          = INTEGER
+              | "true"
+              | "false"
+              | "max", "(", Expr, ",", Expr, ")"
+              | IDENT, [ "(", Expr, ")" ]
+              | "(", Expr, ")" ;
+
+IDENT         = LETTER, { LETTER | DIGIT | "_" } ;
+
+INTEGER       = DIGIT, { DIGIT } ;
+
+LETTER        = "A" | ... | "Z" | "a" | ... | "z" ;
+
+DIGIT         = "0" | "1" | "2" | "3" | "4"
+              | "5" | "6" | "7" | "8" | "9" ;
