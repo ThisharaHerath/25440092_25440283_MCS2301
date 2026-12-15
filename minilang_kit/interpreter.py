@@ -124,10 +124,11 @@ def evaluate(node: Node, env: dict, scope: str):
 
         return evaluate(node.else_branch, env, scope)
 
-    # FUNCTION DEFINITION
+    # FUNCTION DEFINITION (NON-RECURSIVE)
     if isinstance(node, FunDef):
 
-        # Static scoping: remember the defining environment
+        # Save the environment where the function was defined.
+        # Do not add the function itself to this environment.
         closure_env = env.copy()
 
         function = {
@@ -137,9 +138,7 @@ def evaluate(node: Node, env: dict, scope: str):
             "closure": closure_env
         }
 
-        # Support recursive function calls
-        closure_env[node.name] = function
-
+        # Make the function available after 'in'.
         new_env = env.copy()
         new_env[node.name] = function
 
@@ -162,13 +161,16 @@ def evaluate(node: Node, env: dict, scope: str):
 
         argument = evaluate(node.arg, env, scope)
 
-        # Choose the correct environment
+        # Choose the correct environment.
         if scope == "static":
             call_env = function["closure"].copy()
         else:
             call_env = env.copy()
 
-        call_env[node.name] = function
+        # Prevent recursive access to the function itself.
+        call_env.pop(node.name, None)
+
+        # Add the function parameter.
         call_env[function["param"]] = argument
 
         return evaluate(
@@ -189,3 +191,4 @@ def format_value(value) -> str:
         return "true" if value else "false"
 
     return str(value)
+
