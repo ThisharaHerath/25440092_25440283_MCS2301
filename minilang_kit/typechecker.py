@@ -119,28 +119,35 @@ def type_of(node: Node, env: dict[str, str]) -> str:
 
         return then_type
 
-    # Function definition
+    # FUNCTION DEFINITION (NON-RECURSIVE)
     if isinstance(node, FunDef):
+
+        # Create a separate environment for the function body.
+        # The function name is deliberately NOT added here.
         new_env = env.copy()
 
-        # Allow recursive function calls
-        new_env[node.name] = FUN
+        # Add the function parameter.
         new_env[node.param] = INT
 
+        # Check the function body.
         body_type = type_of(node.body, new_env)
 
+        # Function body must return an integer.
         if body_type != INT:
             raise TypeCheckError(
                 "function body must return an integer"
             )
 
+        # Make the function available only in the expression
+        # following 'in'.
         rest_env = env.copy()
         rest_env[node.name] = FUN
 
         return type_of(node.rest, rest_env)
 
-    # Function call
+    # FUNCTION CALL
     if isinstance(node, Call):
+
         if node.name not in env:
             raise TypeCheckError(
                 f"undefined function '{node.name}'"
@@ -160,7 +167,7 @@ def type_of(node: Node, env: dict[str, str]) -> str:
 
         return INT
 
-    # MAX operation
+    # MAX OPERATION
     if isinstance(node, Max):
         left_type = type_of(node.left, env)
         right_type = type_of(node.right, env)
@@ -179,4 +186,3 @@ def type_of(node: Node, env: dict[str, str]) -> str:
 
 def check(node: Node) -> str:
     return type_of(node, {})
-
