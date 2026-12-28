@@ -1,10 +1,31 @@
 
-(* MCS2301 MiniLang Grammar *)
-(* Group variant: d1 = 2, d2 = 3 *)
-(* Exponentiation is right-associative *)
-(* xor is between or and and *)
+(* ====================================================== *)
+(* MCS2301 - MiniLang Grammar                             *)
+(* Group: 25440092 and 25440283                           *)
+(* Programming language: MiniLang                         *)
+(* Implementation: Python 3.10+                           *)
+(* ====================================================== *)
 
-Program       = Expr ;
+(* Group variant *)
+(* d1 = 2, d2 = 3 *)
+(* Construct A: Built-in max(e1, e2) *)
+(* Construct B: Exclusive OR (xor) *)
+
+(* Associativity:
+   ^ is right-associative.
+   +, -, *, /, or, xor and and are left-associative.
+   Comparisons are non-associative.
+*)
+
+(* ====================================================== *)
+(* 1. PROGRAM                                             *)
+(* ====================================================== *)
+
+Program       = Expr, EOF ;
+
+(* ====================================================== *)
+(* 2. EXPRESSIONS                                        *)
+(* ====================================================== *)
 
 Expr          = LetExpr | IfExpr | OrExpr ;
 
@@ -16,36 +37,98 @@ LetExpr       = "let",
 
 IfExpr        = "if", Expr, "then", Expr, "else", Expr ;
 
+(* ====================================================== *)
+(* 3. BOOLEAN EXPRESSIONS AND PRECEDENCE                  *)
+(* ====================================================== *)
+
 OrExpr        = XorExpr, { "or", XorExpr } ;
 
 XorExpr       = AndExpr, { "xor", AndExpr } ;
 
 AndExpr       = NotExpr, { "and", NotExpr } ;
 
-NotExpr       = "not", NotExpr | CompareExpr ;
+NotExpr       = "not", NotExpr
+              | CompareExpr ;
+
+(* ====================================================== *)
+(* 4. COMPARISON EXPRESSIONS                              *)
+(* ====================================================== *)
 
 CompareExpr   = AddExpr, [ CompareOp, AddExpr ] ;
 
 CompareOp     = "<" | "==" ;
 
+(* Only one comparison operator is allowed
+   at this precedence level. *)
+
+(* ====================================================== *)
+(* 5. ARITHMETIC EXPRESSIONS                              *)
+(* ====================================================== *)
+
 AddExpr       = MulExpr, { ("+" | "-"), MulExpr } ;
 
 MulExpr       = PowerExpr, { ("*" | "/"), PowerExpr } ;
 
+(* Right-associative exponentiation *)
+
 PowerExpr     = Atom, [ "^", PowerExpr ] ;
+
+(* ====================================================== *)
+(* 6. ATOMIC EXPRESSIONS                                  *)
+(* ====================================================== *)
 
 Atom          = INTEGER
               | "true"
               | "false"
-              | "max", "(", Expr, ",", Expr, ")"
-              | IDENT, [ "(", Expr, ")" ]
+              | MaxExpr
+              | FunctionCall
+              | IDENT
               | "(", Expr, ")" ;
+
+(* Variant construct A: Built-in maximum function *)
+
+MaxExpr       = "max", "(", Expr, ",", Expr, ")" ;
+
+(* Function application *)
+
+FunctionCall  = IDENT, "(", Expr, ")" ;
+
+(* ====================================================== *)
+(* 7. LEXICAL DEFINITIONS                                 *)
+(* ====================================================== *)
 
 IDENT         = LETTER, { LETTER | DIGIT | "_" } ;
 
 INTEGER       = DIGIT, { DIGIT } ;
 
-LETTER        = "A" | ... | "Z" | "a" | ... | "z" ;
+LETTER        = "A" | ... | "Z"
+              | "a" | ... | "z" ;
 
-DIGIT         = "0" | "1" | "2" | "3" | "4"
-              | "5" | "6" | "7" | "8" | "9" ;
+DIGIT         = "0" | "1" | "2" | "3"
+              | "4" | "5" | "6" | "7"
+              | "8" | "9" ;
+
+(* Reserved keywords *)
+
+KEYWORD       = "let" | "in" | "fun"
+              | "if" | "then" | "else"
+              | "true" | "false"
+              | "and" | "or" | "not"
+              | "max" | "xor" ;
+
+(* Operators recognised by the parser *)
+
+OPERATOR      = "+" | "-" | "*" | "/"
+              | "^" | "<" | "==" | "="
+              | "(" | ")" | "," ;
+
+(* Whitespace: spaces, tabs, carriage returns
+   and newline characters are ignored. *)
+
+WHITESPACE    = " " | "\t" | "\r" | "\n" ;
+
+(* Comments start with # and continue to
+   the end of the current line. *)
+
+COMMENT       = "#", { any character except newline } ;
+
