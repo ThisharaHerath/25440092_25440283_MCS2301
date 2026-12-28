@@ -27,7 +27,7 @@ VARIANT_KEYWORDS: set[str] = {"max", "xor"}
 DIGITS = set(string.digits)
 LETTERS = set(string.ascii_letters)
 
-OPERATORS = ["<=", "==", "!=", "+", "-", "*", "/", "^", "%", "<", "=",
+OPERATORS = ["==", "+", "-", "*", "/", "^", "<", "=",
              "(", ")", ","]
 
 

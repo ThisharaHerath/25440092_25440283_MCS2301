@@ -77,7 +77,7 @@ PowerExpr     = Atom, [ "^", PowerExpr ] ;
 (* 6. ATOMIC EXPRESSIONS                                  *)
 (* ====================================================== *)
 
-Atom          = INTEGER
+Atom          = INT
               | "true"
               | "false"
               | MaxExpr
