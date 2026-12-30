@@ -1,0 +1,369 @@
+=== tests\mine\test_complex_parse_error.ml
+# Test: Complex nested expression with a missing closing parenthesis
+# Expected: PARSE ERROR
+# expect ast: PARSE ERROR
+
+if (true xor false) then
+    if (10 ^ (2 ^ 3)) < 100 then
+        (max(20, 30) + (5 * (8 - 3)))
+    else
+        (40 / (2 + 3)
+else
+    if false xor true then
+        100
+    else
+        200
+
+
+# This can be used for the task 5 about the limitation
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\mine\test_complex_parse_error.ml
+PARSE ERROR at 10:1: expected )
+[PASS] expected: PARSE ERROR
+
+=== tests\mine\test_max.ml
+# expect ast: (max 10 20)
+# expect check: OK
+# expect static: 20
+# expect dynamic: 20
+
+max(10, 20)
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\mine\test_max.ml
+(max 10 20)
+[PASS] expected: (max 10 20)
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py check tests\mine\test_max.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\mine\test_max.ml --scope=static
+20
+[PASS] expected: 20
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\mine\test_max.ml --scope=dynamic
+20
+[PASS] expected: 20
+
+=== tests\mine\test_nonrecursive_function_error.ml
+
+# Recursive functions are not supported by MiniLang.
+# The function fact cannot call itself because it is not in scope
+# while its own function body is being type-checked.
+# expect ast: (fun fact n (if (== n 0) 1 (* n (call fact (- n 1)))) (call fact 3))
+# expect check: TYPE ERROR
+
+let fun fact(n) =
+    if n == 0 then 1
+    else n * fact(n - 1)
+in
+fact(3)
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\mine\test_nonrecursive_function_error.ml
+(fun fact n (if (== n 0) 1 (* n (call fact (- n 1)))) (call fact 3))
+[PASS] expected: (fun fact n (if (== n 0) 1 (* n (call fact (- n 1)))) (call fact 3))
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py check tests\mine\test_nonrecursive_function_error.ml
+TYPE ERROR: undefined function 'fact'
+[PASS] expected: TYPE ERROR
+
+=== tests\mine\test_parse_error2.ml
+# Test: Complex nested expression with a missing closing parenthesis
+# Expected: PARSE ERROR
+# expect ast: PARSE ERROR
+
+if (true xor false) then
+    if true then
+        (max(20, 30) + (5 * (8 - 3)))
+    else
+        (40 / (2 + 3)
+else
+    if false xor true then
+        100
+    else
+        200
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\mine\test_parse_error2.ml
+PARSE ERROR at 10:1: expected )
+[PASS] expected: PARSE ERROR
+
+=== tests\mine\test_parse_error_missing_paren.ml
+# Missing closing parenthesis
+# expect ast: PARSE ERROR
+
+(1 + 2
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\mine\test_parse_error_missing_paren.ml
+PARSE ERROR at 4:7: expected )
+[PASS] expected: PARSE ERROR
+
+=== tests\mine\test_power_right_assoc.ml
+# Exponentiation is right-associative
+# expect ast: (^ 2 (^ 3 2))
+# expect check: OK
+# expect static: 512
+# expect dynamic: 512
+
+2 ^ 3 ^ 2
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\mine\test_power_right_assoc.ml
+(^ 2 (^ 3 2))
+[PASS] expected: (^ 2 (^ 3 2))
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py check tests\mine\test_power_right_assoc.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\mine\test_power_right_assoc.ml --scope=static
+512
+[PASS] expected: 512
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\mine\test_power_right_assoc.ml --scope=dynamic
+512
+[PASS] expected: 512
+
+=== tests\mine\test_runtime_div_zero.ml
+# Division by zero
+# expect ast: (/ 1 0)
+# expect check: OK
+# expect static: RUNTIME ERROR
+# expect dynamic: RUNTIME ERROR
+
+1 / 0
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\mine\test_runtime_div_zero.ml
+(/ 1 0)
+[PASS] expected: (/ 1 0)
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py check tests\mine\test_runtime_div_zero.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\mine\test_runtime_div_zero.ml --scope=static
+RUNTIME ERROR: division by zero
+[PASS] expected: RUNTIME ERROR
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\mine\test_runtime_div_zero.ml --scope=dynamic
+RUNTIME ERROR: division by zero
+[PASS] expected: RUNTIME ERROR
+
+=== tests\mine\test_static_1.ml
+# expect ast: (let x 5 (fun f y (+ x y) (let x 20 (call f 1))))
+# expect check: OK
+# expect static: 6
+# expect dynamic: 21
+
+let x = 5 in
+let fun f(y) = x + y in
+let x = 20 in
+f(1)
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\mine\test_static_1.ml
+(let x 5 (fun f y (+ x y) (let x 20 (call f 1))))
+[PASS] expected: (let x 5 (fun f y (+ x y) (let x 20 (call f 1))))
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py check tests\mine\test_static_1.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\mine\test_static_1.ml --scope=static
+6
+[PASS] expected: 6
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\mine\test_static_1.ml --scope=dynamic
+21
+[PASS] expected: 21
+
+=== tests\mine\test_static_2.ml
+# expect ast: (let factor 4 (fun calc n (* n factor) (let factor 9 (call calc 2))))
+# expect check: OK
+# expect static: 8
+# expect dynamic: 18
+
+let factor = 4 in
+let fun calc(n) = n * factor in
+let factor = 9 in
+calc(2)
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\mine\test_static_2.ml
+(let factor 4 (fun calc n (* n factor) (let factor 9 (call calc 2))))
+[PASS] expected: (let factor 4 (fun calc n (* n factor) (let factor 9 (call calc 2))))
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py check tests\mine\test_static_2.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\mine\test_static_2.ml --scope=static
+8
+[PASS] expected: 8
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\mine\test_static_2.ml --scope=dynamic
+18
+[PASS] expected: 18
+
+=== tests\mine\test_type_error_argument.ml
+# Boolean argument supplied to an integer function
+# expect ast: (fun inc x (+ x 1) (call inc true))
+# expect check: TYPE ERROR
+
+let fun inc(x) = x + 1 in inc(true)
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\mine\test_type_error_argument.ml
+(fun inc x (+ x 1) (call inc true))
+[PASS] expected: (fun inc x (+ x 1) (call inc true))
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py check tests\mine\test_type_error_argument.ml
+TYPE ERROR: function argument must be an integer
+[PASS] expected: TYPE ERROR
+
+=== tests\mine\test_xor.ml
+# expect ast: (xor true false)
+# expect check: OK
+# expect static: true
+# expect dynamic: true
+
+true xor false
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\mine\test_xor.ml
+(xor true false)
+[PASS] expected: (xor true false)
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py check tests\mine\test_xor.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\mine\test_xor.ml --scope=static
+true
+[PASS] expected: true
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\mine\test_xor.ml --scope=dynamic
+true
+[PASS] expected: true
+
+=== tests\mine\test_xor_precedence.ml
+# XOR precedence
+# expect ast: (or true (xor false (and true false)))
+# expect check: OK
+# expect static: true
+# expect dynamic: true
+
+true or false xor true and false
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\mine\test_xor_precedence.ml
+(or true (xor false (and true false)))
+[PASS] expected: (or true (xor false (and true false)))
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py check tests\mine\test_xor_precedence.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\mine\test_xor_precedence.ml --scope=static
+true
+[PASS] expected: true
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\mine\test_xor_precedence.ml --scope=dynamic
+true
+[PASS] expected: true
+
+=== tests\public\01_arithmetic.ml
+# Precedence of + - * / and a single ^
+# expect ast: (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+# expect check: OK
+# expect static: 17
+# expect dynamic: 17
+1 + 2 * 3 ^ 2 - 8 / 4
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\public\01_arithmetic.ml
+(- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+[PASS] expected: (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py check tests\public\01_arithmetic.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\public\01_arithmetic.ml --scope=static
+17
+[PASS] expected: 17
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\public\01_arithmetic.ml --scope=dynamic
+17
+[PASS] expected: 17
+
+=== tests\public\02_let_if.ml
+# let, if, comparison and boolean operators
+# expect ast: (let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+# expect check: OK
+# expect static: 10
+# expect dynamic: 10
+let x = 5 in
+if x < 10 and not (x == 3) then x * 2 else 0
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\public\02_let_if.ml
+(let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+[PASS] expected: (let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py check tests\public\02_let_if.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\public\02_let_if.ml --scope=static
+10
+[PASS] expected: 10
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\public\02_let_if.ml --scope=dynamic
+10
+[PASS] expected: 10
+
+=== tests\public\03_scoping.ml
+# Static vs dynamic scoping (the example in the assignment brief)
+# expect ast: (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+# expect check: OK
+# expect static: 7
+# expect dynamic: 0
+let rate = 3 in
+let fun scale(n) = n * rate in
+let rate = 10 in
+if scale(2) < 10 and not (rate == 0)
+then scale(2) + 1
+else 0
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\public\03_scoping.ml
+(let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+[PASS] expected: (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py check tests\public\03_scoping.ml
+OK
+[PASS] expected: OK
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\public\03_scoping.ml --scope=static
+7
+[PASS] expected: 7
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py run tests\public\03_scoping.ml --scope=dynamic
+0
+[PASS] expected: 0
+
+=== tests\public\04_type_error.ml
+# Branches of an if have different types
+# expect ast: (if (< 1 2) 3 false)
+# expect check: TYPE ERROR
+if 1 < 2 then 3 else false
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\public\04_type_error.ml
+(if (< 1 2) 3 false)
+[PASS] expected: (if (< 1 2) 3 false)
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py check tests\public\04_type_error.ml
+TYPE ERROR: if branches must have the same type
+[PASS] expected: TYPE ERROR
+
+=== tests\public\05_parse_error.ml
+# Missing 'in' after the let binding
+# expect ast: PARSE ERROR at 3:11
+let x = 3 x + 1
+
+$ C:\Users\Hp\AppData\Local\Programs\Python\Python314\python.exe minilang.py ast tests\public\05_parse_error.ml
+PARSE ERROR at 3:11: expected in
+[PASS] expected: PARSE ERROR at 3:11
+
+50/50 passed
